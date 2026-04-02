@@ -18,5 +18,8 @@ main:
   - title: "CV"
     url: /cv/
     
+  - title: "Fuel Prices"
+    url: /fuel-prices/
+
   - title: "Guide"
     url: /markdown/

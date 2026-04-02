@@ -1,0 +1,45 @@
+name: Update Fuel Prices
+
+on:
+  schedule:
+    # Every Monday at 06:00 UTC (GlobalPetrolPrices updates on Mondays)
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+    # Allow manual trigger from GitHub Actions UI for testing
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # required to commit back to the repo
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install scraper dependencies
+        run: pip install requests beautifulsoup4 lxml
+
+      - name: Run fuel price scraper
+        run: python .github/scripts/scrape_fuel_prices.py
+
+      - name: Commit updated data
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add assets/data/fuel-prices.json
+          # Only commit if there are actual changes
+          git diff --staged --quiet \
+            && echo "No price changes detected, skipping commit." \
+            || git commit -m "chore: update fuel prices $(date -u +%Y-%m-%d) [skip ci]"
+
+      - name: Push changes
+        run: git push origin HEAD
